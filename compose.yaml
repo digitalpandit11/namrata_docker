@@ -1,3 +1,10 @@
+# namrata_docker
+#   docker compose up -d          start / apply changes
+#   docker compose down           stop + remove containers (database is KEPT)
+#   ⚠️ NEVER "docker compose down -v": it deletes the db-data volume = the whole database
+# Run artisan as the web user (otherwise files become root-owned → permission errors):
+#   sudo docker compose exec -u www-data laravel-php php artisan <command>
+# Ports come from .env: WEB_PORT / SITE_PORT (server: 8095 / 8094). Local DB port: compose.override.yml
 services:
     web:
       build: .
