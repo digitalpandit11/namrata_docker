@@ -1,11 +1,16 @@
-.git
-README.md
-test.txt
-Dockerfile
-.dockerignore
-compose.yaml
-.env
-.env.example
-.gitignore
-db
-laravel/
+# Build context = repo root. Allow ONLY what the Laravel image needs.
+# Secrets and generated folders never go into the image.
+**
+!php/php.ini
+!laravel
+laravel/.env
+laravel/.env.*
+!laravel/.env.example
+laravel/vendor
+laravel/node_modules
+laravel/storage
+laravel/bootstrap/cache/*.php
+laravel/public/storage
+laravel/public/hot
+laravel/tests
+laravel/**/*.log
