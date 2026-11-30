@@ -15,3 +15,7 @@ RUN apk add --no-cache libzip-dev \
 COPY php/php.ini $PHP_INI_DIR/conf.d/zz-namrata.ini
 WORKDIR /var/www/html
 COPY --from=vendor --chown=www-data:www-data /build /var/www/html
+
+COPY --chmod=755 php/entrypoint.sh /usr/local/bin/namrata-entrypoint
+ENTRYPOINT ["namrata-entrypoint"]
+CMD ["php-fpm"]

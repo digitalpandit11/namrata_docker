@@ -2,6 +2,7 @@
 # Secrets and generated folders never go into the image.
 **
 !php/php.ini
+!php/entrypoint.sh
 !laravel
 laravel/.env
 laravel/.env.*
