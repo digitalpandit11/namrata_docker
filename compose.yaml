@@ -4,38 +4,8 @@
 #   ⚠️ NEVER "docker compose down -v": it deletes the db-data volume = the whole database
 # Run artisan as the web user (otherwise files become root-owned → permission errors):
 #   sudo docker compose exec -u www-data laravel-php php artisan <command>
-# Ports come from .env: WEB_PORT / SITE_PORT (server: 8095 / 8094). Local DB port: compose.override.yml
+# Port comes from .env: WEB_PORT (server: 8095). Local DB port: compose.override.yml
 services:
-    web:
-      build: .
-      image: namrata-site
-      container_name: namrata-site
-      ports:
-        - "127.0.0.1:${SITE_PORT:-8083}:80"
-      depends_on:
-        - php
-      restart: unless-stopped
-      mem_limit: 64m
-      cpus: "0.25"
-
-    php:
-      build:
-        context: .
-        dockerfile: php/Dockerfile
-      image: namrata-site-php
-      container_name: namrata-site-php
-      environment:
-        DB_HOST: db
-        DB_NAME: ${DB_NAME}
-        DB_USER: ${DB_USER}
-        DB_PASS: ${DB_PASSWORD}
-      restart: unless-stopped
-      mem_limit: 128m
-      cpus: "0.5"
-      depends_on:
-        db:
-          condition: service_healthy
-
     db:
       image: mysql:8.4.13
       container_name: namrata-site-db
@@ -55,7 +25,6 @@ services:
         MYSQL_PASSWORD: ${DB_PASSWORD}
       volumes:
         - db-data:/var/lib/mysql
-        - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
     laravel-web:
       image: nginx:1.27.5-alpine
