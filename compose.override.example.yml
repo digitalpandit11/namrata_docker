@@ -1,7 +1,19 @@
 # LOCAL DEVELOPMENT ONLY. Copy to compose.override.yml (gitignored):
 #     cp compose.override.example.yml compose.override.yml
-# NEVER put compose.override.yml on the server.
+# NEVER put compose.override.yml on the server: it replaces the code in the image with this live folder.
+#
+# What it changes on your PC:
+#   - code = this folder (./laravel), so edits show on the next page reload, no rebuild
+#   - skips namrata-entrypoint, so no config/route/view caching
+#     (after switching to this file once: docker compose exec -u www-data laravel-php php artisan optimize:clear)
+#   - DB port 3308 for a DB tool
 services:
   db:
     ports:
       - "127.0.0.1:3308:3306"     # for a DB tool on your PC (HeidiSQL, DBeaver, ...)
+
+  laravel-php:
+    entrypoint: ["docker-php-entrypoint"]   # skip namrata-entrypoint: no caching, edits show at once
+    command: ["php-fpm"]
+    volumes:
+      - ./laravel:/var/www/html             # live code from this folder (incl. vendor/)
