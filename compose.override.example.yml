@@ -1,0 +1,7 @@
+# LOCAL DEVELOPMENT ONLY. Copy to compose.override.yml (gitignored):
+#     cp compose.override.example.yml compose.override.yml
+# NEVER put compose.override.yml on the server.
+services:
+  db:
+    ports:
+      - "127.0.0.1:3308:3306"     # for a DB tool on your PC (HeidiSQL, DBeaver, ...)
