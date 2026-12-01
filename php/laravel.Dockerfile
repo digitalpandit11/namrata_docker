@@ -11,6 +11,7 @@ RUN composer dump-autoload --optimize --no-dev
 FROM php:8.3.37-fpm-alpine AS app
 RUN apk add --no-cache libzip-dev \
       && docker-php-ext-install pdo_mysql zip bcmath \
+      && docker-php-ext-enable opcache \
       && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY php/php.ini $PHP_INI_DIR/conf.d/zz-namrata.ini
 WORKDIR /var/www/html
