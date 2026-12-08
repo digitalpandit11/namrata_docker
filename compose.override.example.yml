@@ -6,11 +6,11 @@
 #   - code = this folder (./laravel), so edits show on the next page reload, no rebuild
 #   - skips namrata-entrypoint, so no config/route/view caching
 #     (after switching to this file once: docker compose exec -u www-data laravel-php php artisan optimize:clear)
-#   - DB port 3308 for a DB tool
+#   - DB port 5432 for a DB tool
 services:
   db:
     ports:
-      - "127.0.0.1:3308:3306"     # for a DB tool on your PC (HeidiSQL, DBeaver, ...)
+      - "127.0.0.1:5433:5432"     # for a DB tool on your PC (HeidiSQL, DBeaver, ...)
 
   laravel-php:
     entrypoint: ["docker-php-entrypoint"]   # skip namrata-entrypoint: no caching, edits show at once

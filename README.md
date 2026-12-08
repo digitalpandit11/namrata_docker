@@ -9,7 +9,7 @@ Laravel site (blog for BluBoxx / bbcpl.in) running in Docker. Testing/learning s
 
 | Service | Image | Job |
 |---|---|---|
-| `db` | `mysql:8.4.13` | MySQL database (named volume `db-data`) |
+| `db` | `postgres:18.7-alpine` | PostgreSQL database (named volume `pg-data`) |
 | `laravel-php` | built from `php/laravel.Dockerfile` | PHP-FPM + Laravel code + `vendor/` |
 | `laravel-web` | `nginx:1.27.5-alpine` | serves `public/`, forwards PHP to `laravel-php:9000` |
 
@@ -19,7 +19,7 @@ Files:
 |---|---|
 | `compose.yaml` | the same file on every machine (server and PC) |
 | `compose.override.example.yml` | template for local development (Way 2) |
-| `.env.example` | template for the root `.env` (Docker / MySQL settings) |
+| `.env.example` | template for the root `.env` (Docker / PostgreSQL settings) |
 | `laravel/.env.example` | template for `laravel/.env` (Laravel settings) |
 | `php/laravel.Dockerfile` | multi-stage build: stage `vendor` (Composer) then stage `app` (PHP) |
 | `php/entrypoint.sh` | runs at container start: storage folders, ownership, `artisan optimize` |
@@ -59,7 +59,7 @@ cd namrata_docker
 cp .env.example .env
 nano .env
 ```
-Set `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ROOT_PASSWORD` (any values locally). Leave `WEB_PORT` empty (default 8081).
+Set `DB_NAME`, `DB_USER`, `DB_PASSWORD` (any values locally, password not empty). Postgres reads them only on the FIRST start (empty volume), so set them before step 6. Leave `WEB_PORT` empty (default 8081).
 
 **3. Laravel settings (`laravel/.env`)**
 ```
@@ -71,8 +71,9 @@ Change for local:
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://localhost:8081
+DB_CONNECTION=pgsql
 DB_HOST=db
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE=   same as DB_NAME in the root .env
 DB_USERNAME=   same as DB_USER
 DB_PASSWORD=   same as DB_PASSWORD
@@ -150,7 +151,7 @@ docker compose down                                 stop + remove containers (da
 
 ## Rules
 
-- ⚠️ NEVER `docker compose down -v`: it deletes the `db-data` volume = the whole database
+- ⚠️ NEVER `docker compose down -v`: it deletes the `pg-data` volume = the whole database
 - Run artisan with `-u www-data`, otherwise files become root-owned → permission errors
 - Never commit `.env`, `laravel/.env` or `compose.override.yml`
 - Work on `main`, test locally before pushing

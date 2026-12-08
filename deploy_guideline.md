@@ -5,7 +5,7 @@ Server: `srv1631403`, folder `~/namrata-docker`, site https://namrata.vbtek.in
 The server ALWAYS runs "Way 1": code and `vendor/` come from the image (see README.md).
 
 - ⚠️ NEVER `compose.override.yml` on the server (it replaces the image code with a live folder)
-- ⚠️ NEVER `docker compose down -v` (deletes the `db-data` volume = the whole database)
+- ⚠️ NEVER `docker compose down -v` (deletes the `pg-data` volume = the whole database)
 - ⚠️ NEVER `git add` / `commit` / `push` or edit code on the server: changes come only from `git pull`
 
 All commands run in the project folder with `sudo`.
@@ -44,8 +44,9 @@ APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://namrata.vbtek.in
 LOG_LEVEL=error
+DB_CONNECTION=pgsql
 DB_HOST=db
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE / DB_USERNAME / DB_PASSWORD   same as the root .env
 MAIL_*  and  NOCAPTCHA_*                  real values
 ```
@@ -157,8 +158,8 @@ sudo docker compose restart laravel-web
 ## E. Database backup (optional on this testing site)
 
 ```
-sudo docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -u root --all-databases --single-transaction' > ~/namrata-db.sql
-ls -lh ~/namrata-db.sql
+sudo docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ~/namrata-db.dump
+ls -lh ~/namrata-db.dump
 ```
 
 ---
@@ -169,5 +170,5 @@ ls -lh ~/namrata-db.sql
 |---|---|
 | Host nginx site | `/etc/nginx/sites-enabled/namrata` → `proxy_pass http://127.0.0.1:8095` |
 | Docker logs | limited server-wide in `/etc/docker/daemon.json` (`json-file`, 10m × 3) |
-| DB volume | `namrata-docker_db-data` (folder name = project name prefix) |
+| DB volume | `namrata-docker_pg-data` (folder name = project name prefix). Old MySQL data: `namrata-docker_db-data`, delete ~2 weeks after the Postgres switch |
 | Backups from the 30 Nov deploy | `~/namrata-override.bak`, `~/namrata-env.bak`, `~/namrata-db.sql` |
